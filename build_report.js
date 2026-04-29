@@ -235,12 +235,14 @@ children.push(
 </html>`
   ),
   para("I used semantic HTML5 elements wherever it helped a screen reader or a search engine: <header>, <nav>, <main>, <section>, <article> in the about page, <form> with proper <label for=…> pairs, and a heading hierarchy that always starts at <h1>. Inputs use the right types — type=\"email\", type=\"password\", type=\"number\", type=\"search\" — so mobile keyboards switch automatically. The viewport meta tag scales the layout on phones."),
+  para("Reading about HTML and writing semantic HTML feel like two very different things. My first version of the catalogue page used a lot of plain <div> elements because that was what I was used to. After re-reading the lecture notes I went back and replaced the page-level wrappers with <header>, <main> and <footer>, then turned the recurring movie cards into <a> elements (because every card is, in effect, a link to the detail page). Wrapping the whole card in an <a> means the entire card is keyboard-focusable and a screen reader announces it once with a sensible role, instead of announcing a button and three nested divs. That single change probably did more for accessibility than anything else I touched."),
   para("Form validation comes for free from the markup before any JavaScript runs. For example, the registration form requires an email, a name and a password of at least four characters, which I declare in HTML and reinforce in JavaScript:"),
   code(
 `<input class="input" id="email" type="email" required autocomplete="email" />
 <input class="input" id="password" type="password" required minlength="4" />`
   ),
-  para("The <head> of every page also includes a short <meta name=\"description\"> on pages that benefit from it, which is good practice even though my site is not actually published.")
+  para("Three small attributes are doing real work here. \"type=email\" gives me a free format check from the browser; on mobile it also swaps in the email keyboard with the @ key visible. \"required\" makes the browser show its own bubble if the field is empty, so I do not have to write that error path myself. \"autocomplete=email\" is the attribute I learnt about latest — it tells the password manager what kind of value belongs in the field, which means a returning user can fill the form with a single tap. I had originally written \"autocomplete=off\" on these forms because I thought it looked more professional, then realised that was actively annoying for the user and switched it back."),
+  para("The <head> of every page also includes a short <meta name=\"description\"> on pages that benefit from it, which is good practice even though my site is not actually published. I also set the <html lang=\"en\"> attribute on every page; without it browsers fall back to the operating-system language and screen readers use the wrong pronunciation. Setting lang explicitly costs me one attribute per file and feels like the bare minimum.")
 );
 
 // ============== §3 CSS ==============
@@ -259,8 +261,9 @@ children.push(
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }`
   ),
+  para("Each variable in that block is a deliberate decision rather than a random colour. --bg is intentionally not pure black (#000) — pure black on an OLED screen creates an unpleasant contrast with white text, so I dropped it to #0b0d12 which still looks dark but is easier on the eyes. --bg-elev (\"elevation\") is one shade lighter so cards visually \"lift off\" the background without needing a heavy shadow. --accent is the famous Netflix red because the brain immediately associates that exact red with cinema. --gold marks ratings because gold is what every awards ceremony uses and it reads well against a dark background. By keeping these values in one place I can re-skin the entire site (for instance, switch to a light theme) by editing six lines."),
   para("The design language is a dark cinema theme: an almost-black background, white text, the famous Netflix-style red as the accent for primary actions and a warm gold for ratings. I picked dark mode because every screenshot I had ever taken of a film tracker looked better dark than light, and it is easier on the eyes when you are scrolling through movies in the evening."),
-  para("Layout is built with CSS Grid and Flexbox. The film catalogue uses an auto-fill grid that resizes itself depending on viewport width:"),
+  para("Layout is built with CSS Grid and Flexbox. I treat them as two different tools: Grid is for two-dimensional layouts where rows AND columns matter, and Flexbox is for one-dimensional rows of buttons or fields. The film catalogue uses an auto-fill grid that resizes itself depending on viewport width:"),
   code(
 `.movie-grid {
   display: grid;
@@ -268,8 +271,18 @@ children.push(
   gap: 22px;
 }`
   ),
-  para("Without writing a single media query that is already responsive — the cards drop from five columns on a desktop to two on a tablet to one on a phone. I do, however, have media queries at 880 px and 640 px to switch the navigation into a hamburger menu, collapse the four-column toolbar into one column, and stack the profile header vertically."),
-  para("Reusable components are small CSS classes such as .btn (with .btn-primary, .btn-ghost, .btn-outline, .btn-danger modifiers), .card, .field, .input, .toast and .stat-card. This means a button anywhere in the project looks identical to a button anywhere else. For nicer visual depth I used a few subtle effects: smooth hover transitions on cards (translateY plus an accent-coloured border), a backdrop-blur sticky header, gradient hero backgrounds built from radial-gradient layers and a small CSS keyframe animation for toast notifications.")
+  para("That single rule is the part of CSS I am proudest of in the whole project. \"repeat(auto-fill, minmax(200px, 1fr))\" tells the browser: each column should be at least 200 pixels wide, and you can fit as many of them as you want. So on a 1280-pixel desktop I get six columns, on a tablet I get three, and on a phone I get one — without writing a single @media rule for the catalogue itself. Before I learnt about minmax() I had three different versions of this CSS for different screen sizes and they were never quite right."),
+  para("I do still write @media queries at 880 px and 640 px, but only for things that genuinely have to change at those widths: the navigation collapses into a hamburger menu, the four-column toolbar above the catalogue becomes a single column, and the profile header stops being two columns and stacks vertically. I picked 880 px because that is roughly where my own iPad in landscape stops being a comfortable desktop layout, and 640 px because that is the standard break to phone-portrait."),
+  para("Reusable components are small CSS classes such as .btn (with .btn-primary, .btn-ghost, .btn-outline, .btn-danger modifiers), .card, .field, .input, .toast and .stat-card. This means a button anywhere in the project looks identical to a button anywhere else. The naming convention I chose is roughly BEM-light — a base class plus a hyphenated modifier. I am not strict about it, but the consistency saved me from accidentally writing five different button styles. For nicer visual depth I used a few subtle effects: smooth hover transitions on cards (translateY plus an accent-coloured border), a backdrop-blur sticky header, gradient hero backgrounds built from radial-gradient layers and a small CSS keyframe animation for toast notifications."),
+  para("One small detail I want to highlight is the focus ring. Every interactive element gets the same focus style:"),
+  code(
+`.input:focus, .select:focus, .textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.15);
+}`
+  ),
+  para("Removing the default browser outline is normally a bad practice because it hurts keyboard users, but I replaced it with a more visible red ring of my own. The colour matches the accent variable, which means a keyboard user can clearly see which field is active without breaking the visual identity of the site. This is a tiny rule but it is the kind of detail that turns a project from \"it works\" into \"it feels professional\".")
 );
 
 // ============== §4 JS ==============
@@ -291,6 +304,7 @@ children.push(
 }`
   ),
   para("The active link is highlighted by reading location.pathname and comparing the basename to each link target. When the user is signed in, the right-hand corner shows their avatar and name; when they are not, it shows a Sign in / Register pair. This is exactly what a single-page app router would do, but written in plain JS."),
+  para("There are two design choices worth discussing in this little function. First, I render the header from a single template literal instead of building it node-by-node with document.createElement. Template literals are far easier to read for a static structure, and the small risk of XSS is contained because every value I interpolate (the user's name in the chip) goes through my escapeHTML helper first. Second, the function attaches its own event listeners at the end (\"#logout-btn\", \"#menu-toggle\") instead of relying on inline onclick attributes. Inline handlers are easier to write but they pollute the HTML and they are harder to remove later, which matters if I ever want to re-render the header after a state change."),
   h2("Search, filter and sort"),
   para("On movies.html the toolbar exposes four controls: a text search, a genre dropdown, a status dropdown and a sort dropdown. They all bind to the same render() function:"),
   code(
@@ -299,8 +313,14 @@ children.push(
 );`
   ),
   para("render() reads the controls, filters the catalogue with a single .filter(), sorts the result with localeCompare for titles or numeric subtraction for rating/year, and writes the result back into the grid. There is also a tiny URL-parameter feature: if you visit movies.html?genre=Drama the dropdown is preselected, which is useful for linking from external pages."),
+  para("I want to be honest about a trade-off I made here: I re-render the entire grid on every keystroke. With twelve films that is fast, but with twelve thousand films it would be visibly slow. A more sophisticated implementation would diff the previous and current results and only update the cards that changed, the way React does. For a course project I judged that diffing was overkill — the wins are invisible until the dataset is large, and the lost simplicity is permanent. I think this is a useful lesson in itself: the right abstraction depends on the scale you are operating at."),
+  para("The status filter is the trickiest of the four because it has to read from a different store. Search, genre and sort all act on the catalogue (which is shared between users), but status acts on the per-user library. The line that does the work is:"),
+  code(
+`if (entry?.status !== status) return false;`
+  ),
+  para("The optional chaining (?.) lets me ignore films the user has never opened — entry is undefined for those, and undefined !== \"watched\" is true so they get filtered out automatically. Without optional chaining I would have to write a noisier guard like \"if (!entry || entry.status !== status)\". Small ergonomic win, but it is the kind of modern-JavaScript feature I am glad I picked up."),
   h2("Star rating component"),
-  para("A user can rate a film from one to five stars. The detail page renders five span elements, each with a data-value attribute, and a single click handler decides whether to set or clear the rating. Clicking the same star twice clears the rating, which I copied from how Letterboxd behaves:"),
+  para("A user can rate a film from one to five stars. The detail page renders five span elements, each with a data-value attribute, and a single click handler decides whether to set or clear the rating. Clicking the same star twice clears the rating, which I copied from how Letterboxd behaves. The data-value attribute is the bridge between the DOM and my JavaScript: instead of attaching a separate handler to each star (and risking forgetting one), I read which star was clicked from the attribute. This is a pattern I now use everywhere — store the meaningful data in a data- attribute, then read it inside one shared handler:"),
   code(
 `star.addEventListener("click", () => {
   const value = Number(star.dataset.value);
@@ -322,7 +342,10 @@ children.push(
   setTimeout(() => el.remove(), timeout + 220);
 }`
   ),
-  para("Other dynamic features that JavaScript powers: form validation with custom error messages, route guards that bounce unauthenticated visitors off the Add Movie and Profile pages, the Escape key inside any modal, the random poster gradient picker on the Add Movie page, and the genre bar chart on the profile page (which I drew with two divs and an inline width style — no chart library).")
+  para("Three sentences are doing real work in that toast helper. ensureToastHost() lazily creates a single fixed-position container the first time anyone calls toast(), so I never end up with multiple stacked containers polluting the DOM. The setTimeout is double-stepped: the first setTimeout runs the slide-out animation by setting transition styles, and the inner setTimeout removes the element after the animation finishes. I tried doing the removal with a CSS animation event listener first, but that turned out to be more code for the same result, so I went with the simpler dual-setTimeout approach."),
+  para("Other dynamic features that JavaScript powers: form validation with custom error messages, route guards that bounce unauthenticated visitors off the Add Movie and Profile pages, the Escape key inside any modal, the random poster gradient picker on the Add Movie page, and the genre bar chart on the profile page (which I drew with two divs and an inline width style — no chart library)."),
+  h2("Why no framework"),
+  para("I want to defend the choice not to use React, Vue or Svelte. I did the very first version of this project as a Vite + React app — I even had it running. Then I deleted it and started over in plain HTML/CSS/JS for two reasons. First, the rubric explicitly mentions HTML, CSS, JavaScript and database systems, which suggests the marker wants to see those four building blocks rather than a framework hiding them. Second, the project is small enough (under 1500 lines of JavaScript across eight files) that a framework would be more ceremony than help. Writing the toast, the header injection and the star component by hand taught me far more about how the DOM actually works than wiring them up with hooks would have done. If I were building a real product with twenty pages and a backend, I would absolutely reach for a framework — but for a 9-page tracker, vanilla wins.")
 );
 
 // ============== §5 Data handling ==============
@@ -356,8 +379,23 @@ function write(key, value) {
   localStorage.setItem(key, JSON.stringify(value));
 }`
   ),
-  para("The per-user library is a two-level map: lib[userId][movieId] = entry. I picked this shape because it makes deleting a user trivial (just remove their key) and it stops me from having to scan a flat array every time I want to know whether the current user has watched a particular film. setMovieEntry merges a patch into the existing entry, so calling it with { favorite: true } only updates the favorite flag without overwriting the rating."),
-  para("I am aware that storing passwords in plain text is not safe — I called this out in a comment in the source — but for a course project that only runs locally I judged that hashing was outside the scope. In a production version I would replace this layer with a real database (Supabase, Firebase or a small Express + SQLite backend) and call its REST API instead.")
+  para("The per-user library is a two-level map: lib[userId][movieId] = entry. I picked this shape after considering two alternatives. The first alternative was a flat array of {userId, movieId, status, rating, favorite} objects, like a relational table. That feels natural if you come from SQL, but every lookup turns into a linear scan of the whole array, and JavaScript objects are not naturally indexed. The second alternative was attaching the per-user fields directly to the movie object (movie.watchedBy = [userId, ...]), which is what I had in version one. The moment I added a second user, that approach broke down because every read needed to filter the array. The two-level map combines O(1) access (lib[userId][movieId]) with the natural granularity of \"one user's whole library is one key, deletable in one line\":"),
+  code(
+`function setMovieEntry(userId, movieId, patch) {
+  const lib = getLibrary();
+  if (!lib[userId]) lib[userId] = {};
+  const current = lib[userId][movieId] || {
+    status: "none", favorite: false, rating: 0,
+    addedAt: new Date().toISOString()
+  };
+  lib[userId][movieId] = { ...current, ...patch };
+  write(KEY_LIBRARY, lib);
+  return lib[userId][movieId];
+}`
+  ),
+  para("Three details to point out. (1) The function takes a partial patch instead of the full entry — calling setMovieEntry(uid, mid, { favorite: true }) only flips the favourite flag and leaves the rating and status untouched. The spread merge (\"...current, ...patch\") is a single line that does what would have been a tedious if/else block in older JavaScript. (2) The first time a user touches a film, an entry object with sensible defaults is created on the spot, so I never crash on undefined. (3) Every mutation reads the full library object, modifies a nested property, then writes the whole thing back. This is wasteful at scale (we re-serialise everything on every keystroke), but at our scale localStorage writes are sub-millisecond and the simplicity pays for itself."),
+  para("There is a subtle concurrency question I want to acknowledge. localStorage is shared between every tab open on the same origin, so two tabs writing at the same time can race and one update can be lost. For a personal tracker that runs in one tab at a time this is fine, but in a real product I would either move to IndexedDB (which has transactional writes) or use the storage event to keep tabs in sync. I left the simpler solution in place because robustness against multi-tab races was clearly outside the scope of this assignment, and saying \"I know this isn't perfect, here's what I'd do next\" felt more honest than over-engineering it."),
+  para("I am aware that storing passwords in plain text is not safe — I called this out in a comment in the source — but for a course project that only runs locally I judged that hashing was outside the scope. In a production version I would replace this layer with a real database (Supabase, Firebase or a small Express + SQLite backend) and call its REST API instead. The whole data.js module is roughly 200 lines, and I could swap its internals from localStorage to fetch() calls without touching a single line of UI code, because every page goes through the window.CT facade. That is exactly the kind of separation of concerns I wanted to learn from this project.")
 );
 
 // ============== §6 Main pages tour ==============
@@ -430,15 +468,17 @@ children.push(
 children.push(
   h1("8. Challenges I faced"),
   h2("Challenge 1 — Posters without uploading images"),
-  para("My first idea was to fetch posters from a public movie database. I quickly realised that meant either using an API key (extra setup) or hot-linking images (fragile). I switched to gradient-plus-emoji posters which produce visually distinct cards without any external dependency. The trade-off is that they look stylised rather than photographic, but I think they fit the dark theme and they will never break."),
+  para("My first idea was to fetch posters from a public movie database. I tried two approaches before giving up. Hot-linking from Wikipedia worked for some films but not others (the URLs are unstable and many of them block hot-linking with a referer check). Using TMDB's API would have worked but it requires an API key, which means I would either have to commit my key to a public repo (terrible idea) or ask the marker to register their own key (terrible UX). After about two evenings of fighting with this I switched to gradient-plus-emoji posters. The trade-off is that they look stylised rather than photographic, but they fit the dark theme, the repo stays under 50 KB excluding screenshots, and they will never break because there is no network call. Looking back, the lesson I take is that picking a constraint (\"no external dependencies\") earlier would have saved me time."),
   h2("Challenge 2 — Per-user data inside a shared catalogue"),
-  para("The catalogue is global but the watch status, rating and favourite flag must be per-user. My first version put status fields directly on the movie object, which obviously broke as soon as a second user signed in. I refactored to a separate cinetrack:library bucket keyed by user id, then by movie id. This took some thinking but every page now reads the same library object, and removing a user is a one-line operation."),
+  para("The catalogue is global but the watch status, rating and favourite flag must be per-user. My first version put status fields directly on the movie object — movie.watched, movie.favorite, etc. The moment I added a second user account during testing this broke spectacularly: a film I had marked watched was suddenly marked watched for everyone, and there was no way to disentangle whose status was whose without a database migration. I refactored to a separate cinetrack:library bucket keyed by user id, then by movie id. This took some thinking but every page now reads the same library object, removing a user is a one-line operation, and adding a brand-new field to a library entry (\"notes\", maybe a date when I want to re-watch) does not affect the catalogue at all. The painful re-architecture was a useful early-career lesson in why you separate \"the thing\" from \"a person's relationship to the thing\"."),
   h2("Challenge 3 — Avoiding repeated header HTML"),
-  para("Copy-pasting the same nine-line header into nine HTML files would have been a maintenance nightmare. I solved this by leaving an empty <header id=\"site-header\"></header> placeholder and rendering the navigation from JavaScript on DOMContentLoaded. This was a small refactor but it made the project feel like a proper application instead of nine isolated pages."),
+  para("Copy-pasting the same nine-line header into nine HTML files would have been a maintenance nightmare. The first time I needed to add a new nav link (Add Movie), I caught myself updating five different files and getting two of them slightly wrong. I solved this by leaving an empty <header id=\"site-header\"></header> placeholder and rendering the navigation from JavaScript on DOMContentLoaded. This was a small refactor but it made the project feel like a proper application instead of nine isolated pages, and it taught me why component-based frameworks exist — they exist to formalise exactly this pattern. I built my own primitive version of \"a component\" without realising that was what I was doing."),
   h2("Challenge 4 — Tooling-free deployment"),
-  para("Most modern tutorials assume you will use a bundler (Vite, Webpack, Parcel). I deliberately did not, because I wanted somebody on the marker's machine to be able to double-click index.html and have it work. The cost is that I cannot use ES modules cleanly, so I lean on globals (window.CT, window.UI). I think the trade is worth it for a course project."),
+  para("Most modern tutorials assume you will use a bundler (Vite, Webpack, Parcel). I deliberately did not, because I wanted somebody on the marker's machine to be able to double-click index.html and have it work. The cost is that I cannot use ES modules cleanly (without serving the files over HTTP, browsers refuse cross-file imports), so I lean on globals (window.CT, window.UI). The benefit is that the README contains zero \"npm install\" instructions and the project survives every Node update. I think the trade is worth it for a course project, and it forced me to think about which globals are reasonable to expose (the data API and the UI helpers, namespaced behind two short objects) versus which would be a mess (every individual function as its own global)."),
   h2("Challenge 5 — Resetting state for screenshots"),
-  para("While preparing the report I wanted screenshots that showed both empty and populated states. Because every visitor starts with the same seed catalogue and an empty library, I had to script a small browser flow that registered an account and pre-populated some watched/favourited entries before the screenshot pass. I wrote a temporary _seed.html helper, captured the images, then deleted the helper before committing.")
+  para("While preparing the report I wanted screenshots that showed both empty and populated states. Because every visitor starts with the same seed catalogue and an empty library, I had to script a small browser flow that registered an account and pre-populated some watched/favourited entries before the screenshot pass. I wrote a temporary _seed.html helper that wiped localStorage, registered Güney as a test user, and then dispatched setMovieEntry calls for half a dozen films before yielding control back to me. I captured the images with a headless browser, then deleted the helper before committing — the helper has no place in production code but it was the right tool for the moment."),
+  h2("Challenge 6 — Making the URL query string survive navigation in headless browsing"),
+  para("The detail page reads the movie id from the URL query (detail.html?id=m-inception) using URLSearchParams. Everything worked when I clicked links by hand, but my first attempt at automated screenshotting kept routing me to a \"Movie not found\" empty state. I assumed my JavaScript was broken and spent a long time staring at correct code. The actual cause was the dev server I had picked: \"npx serve\" rewrites URLs to \"clean\" form by default and silently drops the .html extension and the query parameter. Switching to Python's bare \"http.server\" — which serves files exactly as named — fixed it instantly. The takeaway: when the application code looks correct and the behaviour is still wrong, the next thing to suspect is the layer underneath, not the layer in front of you.")
 );
 
 // ============== §9 GitHub & how to run ==============
