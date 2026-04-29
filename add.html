@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Add Movie — CineTrack</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header id="site-header"></header>
+
+    <main>
+      <div class="container" style="max-width: 720px;">
+        <div class="section-head">
+          <h2>Add a movie</h2>
+        </div>
+
+        <form id="add-form" class="auth-card" style="max-width: 720px;">
+          <div class="form-row">
+            <div class="field">
+              <label for="title">Title *</label>
+              <input class="input" id="title" type="text" required maxlength="80" />
+            </div>
+            <div class="field">
+              <label for="year">Year *</label>
+              <input class="input" id="year" type="number" required min="1900" max="2099" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="genre">Genre *</label>
+              <select class="select" id="genre" required>
+                <option value="">Select genre…</option>
+                <option>Action</option>
+                <option>Adventure</option>
+                <option>Animation</option>
+                <option>Comedy</option>
+                <option>Crime</option>
+                <option>Documentary</option>
+                <option>Drama</option>
+                <option>Fantasy</option>
+                <option>Horror</option>
+                <option>Mystery</option>
+                <option>Romance</option>
+                <option>Sci-Fi</option>
+                <option>Thriller</option>
+                <option>Western</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="director">Director</label>
+              <input class="input" id="director" type="text" maxlength="80" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="runtime">Runtime (min)</label>
+              <input class="input" id="runtime" type="number" min="0" max="500" />
+            </div>
+            <div class="field">
+              <label for="rating">Rating (0–10)</label>
+              <input class="input" id="rating" type="number" min="0" max="10" step="0.1" />
+            </div>
+          </div>
+
+          <div class="field" style="margin-top: 16px;">
+            <label for="emoji">Poster icon (single emoji)</label>
+            <input class="input" id="emoji" type="text" placeholder="🎬" maxlength="4" value="🎬" />
+          </div>
+
+          <div class="field" style="margin-top: 16px;">
+            <label for="description">Description</label>
+            <textarea class="textarea" id="description" maxlength="800" placeholder="A short summary of the movie…"></textarea>
+          </div>
+
+          <div class="form-error" id="err"></div>
+          <button class="btn btn-primary btn-block btn-lg" type="submit" style="margin-top: 12px;">Add to catalogue</button>
+        </form>
+      </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/add.js"></script>
+  </body>
+</html>

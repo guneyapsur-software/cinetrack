@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CineTrack — Track What You Watch</title>
+    <meta name="description" content="CineTrack is your personal movie tracker. Build a watchlist, rate films and never forget what to watch next." />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header id="site-header"></header>
+
+    <main>
+      <div class="container">
+        <section class="hero">
+          <div class="hero-content">
+            <h1>Track every film you <span>love</span>.</h1>
+            <p>
+              CineTrack is a personal movie diary. Save what you've watched,
+              build a watchlist for tonight, rate the classics and bookmark
+              your favourites — all in one place.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary btn-lg" href="movies.html">Browse movies</a>
+              <a class="btn btn-outline btn-lg" href="register.html">Create account</a>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div class="section-head">
+            <h2>Top rated</h2>
+            <a class="link" href="movies.html">View all →</a>
+          </div>
+          <div class="movie-grid" id="top-rated"></div>
+        </section>
+
+        <section style="margin-top: 48px;">
+          <div class="section-head">
+            <h2>Recently added</h2>
+            <a class="link" href="movies.html">View all →</a>
+          </div>
+          <div class="movie-grid" id="recent"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const user = window.CT.getCurrentUser();
+        const lib = user ? window.CT.getUserLibrary(user.id) : {};
+        const movies = window.CT.getMovies();
+
+        const top = [...movies].sort((a, b) => b.rating - a.rating).slice(0, 6);
+        const recent = [...movies].slice(-6).reverse();
+
+        document.getElementById("top-rated").innerHTML = top
+          .map((m) => window.UI.movieCardMarkup(m, lib[m.id]))
+          .join("");
+
+        document.getElementById("recent").innerHTML = recent
+          .map((m) => window.UI.movieCardMarkup(m, lib[m.id]))
+          .join("");
+      });
+    </script>
+  </body>
+</html>

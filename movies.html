@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Movies — CineTrack</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header id="site-header"></header>
+
+    <main>
+      <div class="container">
+        <div class="section-head">
+          <h2 id="page-title">All movies</h2>
+          <a class="link" href="add.html">+ Add a movie</a>
+        </div>
+
+        <div class="toolbar">
+          <div class="field">
+            <label for="search">Search</label>
+            <input class="input" id="search" type="text" placeholder="Search by title or director…" />
+          </div>
+          <div class="field">
+            <label for="genre">Genre</label>
+            <select class="select" id="genre"><option value="">All genres</option></select>
+          </div>
+          <div class="field">
+            <label for="status">Status</label>
+            <select class="select" id="status">
+              <option value="">All</option>
+              <option value="watched">Watched</option>
+              <option value="watchlist">Watchlist</option>
+              <option value="favorite">Favorites only</option>
+              <option value="none">Not in library</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sort">Sort by</label>
+            <select class="select" id="sort">
+              <option value="rating">Rating (high → low)</option>
+              <option value="year">Year (new → old)</option>
+              <option value="title">Title (A → Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="movie-grid" id="grid"></div>
+        <div id="empty" class="empty-state" style="display:none;">
+          <div class="icon">🍿</div>
+          <h3>No matches</h3>
+          <p>Try a different search term or clear the filters.</p>
+        </div>
+      </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/movies.js"></script>
+  </body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Create account — CineTrack</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header id="site-header"></header>
+
+    <main class="auth-page">
+      <div class="auth-card">
+        <h1>Create your account</h1>
+        <p class="sub">Free forever. Build your personal movie diary.</p>
+
+        <form id="register-form" class="auth-form">
+          <div class="field">
+            <label for="name">Full name</label>
+            <input class="input" id="name" type="text" required maxlength="60" />
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input class="input" id="email" type="email" required autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input class="input" id="password" type="password" required autocomplete="new-password" minlength="4" />
+          </div>
+          <div class="form-error" id="err"></div>
+          <button class="btn btn-primary btn-block" type="submit">Create account</button>
+        </form>
+
+        <div class="auth-foot">
+          Already a member? <a href="login.html">Sign in</a>
+        </div>
+      </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/auth.js"></script>
+  </body>
+</html>
